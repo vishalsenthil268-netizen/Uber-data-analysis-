@@ -1,0 +1,82 @@
+# Import Libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Load Dataset
+df = pd.read_csv("UberDataset.csv")
+
+# Display first 5 rows
+print(df.head())
+
+# Dataset Information
+print(df.info())
+
+# Check Missing Values
+print(df.isnull().sum())
+
+# Fill Missing Values
+df['PURPOSE*'].fillna("NOT SPECIFIED", inplace=True)
+
+# Convert Date Columns
+df['START_DATE*'] = pd.to_datetime(df['START_DATE*'])
+df['END_DATE*'] = pd.to_datetime(df['END_DATE*'])
+
+# Extract Hour, Day and Month
+df['Hour'] = df['START_DATE*'].dt.hour
+df['Day'] = df['START_DATE*'].dt.day_name()
+df['Month'] = df['START_DATE*'].dt.month_name()
+
+# Total Trips
+print("Total Trips:", len(df))
+
+# Purpose-wise Trips
+print(df['PURPOSE*'].value_counts())
+
+# Plot 1: Purpose of Trips
+plt.figure(figsize=(10,5))
+sns.countplot(y='PURPOSE*', data=df,
+              order=df['PURPOSE*'].value_counts().index)
+plt.title("Purpose of Uber Trips")
+plt.show()
+
+# Plot 2: Trips by Hour
+plt.figure(figsize=(10,5))
+sns.countplot(x='Hour', data=df)
+plt.title("Trips by Hour")
+plt.show()
+
+# Plot 3: Trips by Day
+plt.figure(figsize=(10,5))
+sns.countplot(x='Day', data=df)
+plt.title("Trips by Day")
+plt.xticks(rotation=45)
+plt.show()
+
+# Plot 4: Trips by Month
+plt.figure(figsize=(10,5))
+sns.countplot(x='Month', data=df)
+plt.title("Trips by Month")
+plt.xticks(rotation=45)
+plt.show()
+
+# Mileage Analysis
+print("Average Miles:", df['MILES*'].mean())
+print("Maximum Miles:", df['MILES*'].max())
+
+# Histogram of Miles
+plt.figure(figsize=(10,5))
+sns.histplot(df['MILES*'], bins=30, kde=True)
+plt.title("Distribution of Trip Miles")
+plt.show()
+
+# Top 10 Start Locations
+top_locations = df['START*'].value_counts().head(10)
+
+plt.figure(figsize=(10,5))
+top_locations.plot(kind='bar')
+plt.title("Top 10 Pickup Locations")
+plt.xlabel("Location")
+plt.ylabel("Number of Trips")
+plt.show()
